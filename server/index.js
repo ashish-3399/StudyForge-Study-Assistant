@@ -7,9 +7,9 @@ const errorHandler = require('./middleware/errorHandler');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// CORS configuration — allow frontend origin or all origins
+// CORS configuration — allow all origins
 const corsOptions = {
-  origin: process.env.CORS_ORIGIN || '*',
+  origin: '*',
   methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type'],
 };
@@ -18,12 +18,13 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 // Health check
-app.get('/api/health', (_req, res) => {
+app.get(['/api/health', '/health'], (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Routes
+// Routes (handle both /api and root paths)
 app.use('/api', generateRoutes);
+app.use('/', generateRoutes);
 
 // Global error handler (must be registered last)
 app.use(errorHandler);
