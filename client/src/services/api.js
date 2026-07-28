@@ -7,21 +7,13 @@ const API_BASE_URL =
     ? ''
     : 'http://localhost:5000';
 
-const apiClient = axios.create({
+const client = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000, // 30-second timeout
+  timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
 
-/**
- * Calls POST /api/generate with topic, difficulty, and card count.
- * Accepts an AbortSignal for request cancellation.
- */
 export const generateStudyMaterial = async (topic, difficulty, cards, signal) => {
-  const response = await apiClient.post(
-    '/api/generate',
-    { topic, difficulty, cards },
-    { signal }
-  );
-  return response.data;
+  const res = await client.post('/api/generate', { topic, difficulty, cards }, { signal });
+  return res.data;
 };

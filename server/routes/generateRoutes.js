@@ -1,8 +1,7 @@
 const express = require('express');
-const { generate } = require('../controllers/generateController');
-
 const router = express.Router();
+const { handleGenerate } = require('../controllers/generateController');
 
-router.post('/generate', generate);
+router.post('/generate', handleGenerate);
 
 module.exports = router;

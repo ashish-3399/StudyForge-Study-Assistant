@@ -1,71 +1,21 @@
-/**
- * Validates that parsed JSON matches the expected study material schema.
- * Returns { valid, data, error }.
- */
 const validateSchema = (data) => {
-  if (!data || typeof data !== 'object') {
-    return { valid: false, data: null, error: 'Response is not a valid object.' };
+  if (!data || typeof data !== 'object') return { valid: false, error: 'Data is not an object.' };
+
+  const { flashcards, quiz } = data;
+  if (!Array.isArray(flashcards) || flashcards.length === 0) return { valid: false, error: 'Flashcards array missing or empty.' };
+  if (!Array.isArray(quiz) || quiz.length === 0) return { valid: false, error: 'Quiz array missing or empty.' };
+
+  for (const card of flashcards) {
+    if (!card.question || !card.answer) return { valid: false, error: 'Invalid flashcard format.' };
   }
 
-  // Check flashcards array exists
-  if (!Array.isArray(data.flashcards)) {
-    return { valid: false, data: null, error: 'Missing "flashcards" array.' };
-  }
-
-  // Check quiz array exists
-  if (!Array.isArray(data.quiz)) {
-    return { valid: false, data: null, error: 'Missing "quiz" array.' };
-  }
-
-  // Check flashcards are non-empty
-  if (data.flashcards.length === 0) {
-    return { valid: false, data: null, error: 'No flashcards generated.' };
-  }
-
-  // Check quiz is non-empty
-  if (data.quiz.length === 0) {
-    return { valid: false, data: null, error: 'No quiz questions generated.' };
-  }
-
-  // Validate each flashcard has question and answer
-  for (let i = 0; i < data.flashcards.length; i++) {
-    const card = data.flashcards[i];
-    if (!card.question || !card.answer) {
-      return {
-        valid: false,
-        data: null,
-        error: `Flashcard ${i + 1} is missing "question" or "answer".`,
-      };
+  for (const q of quiz) {
+    if (!q.question || !Array.isArray(q.options) || q.options.length !== 4 || !q.correct) {
+      return { valid: false, error: 'Invalid quiz format.' };
     }
   }
 
-  // Validate each quiz item has question, 4 options, and a correct answer
-  for (let i = 0; i < data.quiz.length; i++) {
-    const q = data.quiz[i];
-    if (!q.question || !Array.isArray(q.options) || !q.correct) {
-      return {
-        valid: false,
-        data: null,
-        error: `Quiz question ${i + 1} is missing required fields.`,
-      };
-    }
-    if (q.options.length !== 4) {
-      return {
-        valid: false,
-        data: null,
-        error: `Quiz question ${i + 1} must have exactly 4 options.`,
-      };
-    }
-    if (!q.options.includes(q.correct)) {
-      return {
-        valid: false,
-        data: null,
-        error: `Quiz question ${i + 1}: correct answer not found in options.`,
-      };
-    }
-  }
-
-  return { valid: true, data, error: null };
+  return { valid: true, data };
 };
 
 module.exports = { validateSchema };
