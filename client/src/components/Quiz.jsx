@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, memo } from 'react';
 import QuizResult from './QuizResult';
+import { isAnswerCorrect } from '../utils/quizHelper';
 
 const OPTION_COLORS = [
   { active: '#6366f1', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.25)' },
@@ -32,7 +33,7 @@ const Quiz = memo(function Quiz({ quiz }) {
   const allAnswered = answeredCount === total;
 
   const handleRetryWrong = useCallback(() => {
-    const wrong = activeQuiz.filter((q, i) => userAnswers[i] !== q.correct);
+    const wrong = activeQuiz.filter((q, i) => !isAnswerCorrect(q, userAnswers[i]));
     if (wrong.length === 0) return;
     setActiveQuiz(wrong);
     setUserAnswers({});

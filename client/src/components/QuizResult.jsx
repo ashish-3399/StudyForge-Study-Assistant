@@ -1,12 +1,25 @@
 import { useMemo, memo } from 'react';
+import { getOptionDetails, isAnswerCorrect } from '../utils/quizHelper';
 
 const QuizResult = memo(function QuizResult({ quiz, userAnswers, onRetryWrong, onRestart }) {
   const { score, total, percentage, wrongAnswers } = useMemo(() => {
     let correct = 0;
     const wrong = [];
     quiz.forEach((q, i) => {
-      if (userAnswers[i] === q.correct) correct++;
-      else wrong.push({ index: i + 1, question: q.question, userAnswer: userAnswers[i] || 'Not answered', correctAnswer: q.correct });
+      const userOpt = getOptionDetails(q, userAnswers[i]);
+      const correctOpt = getOptionDetails(q, q.correct);
+      const isCorrect = isAnswerCorrect(q, userAnswers[i]);
+
+      if (isCorrect) {
+        correct++;
+      } else {
+        wrong.push({
+          index: i + 1,
+          question: q.question,
+          userAnswer: userOpt.full || 'Not answered',
+          correctAnswer: correctOpt.full,
+        });
+      }
     });
     return { score: correct, total: quiz.length, percentage: Math.round((correct / quiz.length) * 100), wrongAnswers: wrong };
   }, [quiz, userAnswers]);
@@ -29,8 +42,8 @@ const QuizResult = memo(function QuizResult({ quiz, userAnswers, onRetryWrong, o
           {wrongAnswers.map((item, i) => (
             <div key={i} className="theme-card rounded-2xl p-4 text-xs">
               <p className="theme-heading font-semibold mb-2">{item.index}. {item.question}</p>
-              <p className="text-red-500">Your answer: {item.userAnswer}</p>
-              <p className="text-emerald-500">Correct: {item.correctAnswer}</p>
+              <p className="text-red-500 font-medium">Your answer: {item.userAnswer}</p>
+              <p className="text-emerald-500 font-medium">Correct answer: {item.correctAnswer}</p>
             </div>
           ))}
         </div>

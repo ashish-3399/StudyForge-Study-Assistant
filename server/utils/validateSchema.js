@@ -9,9 +9,19 @@ const validateSchema = (data) => {
     if (!card.question || !card.answer) return { valid: false, error: 'Invalid flashcard format.' };
   }
 
+  const LETTERS = ['A', 'B', 'C', 'D'];
   for (const q of quiz) {
     if (!q.question || !Array.isArray(q.options) || q.options.length !== 4 || !q.correct) {
       return { valid: false, error: 'Invalid quiz format.' };
+    }
+
+    const raw = String(q.correct).trim();
+    const letterMatch = raw.match(/^(?:option\s+)?([a-d])$/i);
+    if (letterMatch) {
+      const idx = LETTERS.indexOf(letterMatch[1].toUpperCase());
+      if (idx !== -1 && q.options[idx]) {
+        q.correct = q.options[idx];
+      }
     }
   }
 
